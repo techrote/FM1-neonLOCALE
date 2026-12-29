@@ -1,0 +1,33 @@
+LOCAL 1.01 for the M-VAVE FM-1, build 9386
+GPL-3.0-only. See LICENSE and docs/legal for component notices.
+The USB identifiers 1209:000C and 1209:0002 are shared for private use.
+They are not unique. Use assigned identifiers for distribution.
+
+The Plaits package at feca07082f0fcb88c4858feb332f716559cd8d58 is included in firmware/plaits.
+Use the pi32v2 LLVM 23.1.6 compiler with the three patches and the intermediate
+upstream commit in docs/BUILD.md. The SDK is AC79NN_SDK_V1.2.1_2023-12-13.
+tools/build.py checks its input files. Supply the compiler and SDK separately.
+
+From the repository root, set JIELI_TOOLCHAIN to the compiler
+directory and AC79_SDK to the SDK directory. Run the following in a shell.
+
+export JIELI_DOCKER=0
+export FM1_PINS_STRICT=1
+export FM1_LLVM_VERIFY="$PWD/build-verify"
+mkdir -p "$FM1_LLVM_VERIFY"
+export FM1_LLVM_TU_FLAGS="firmware/src/instrument_audio_unit.c=-mllvm -unroll-threshold=12 -mllvm -inline-threshold=16;firmware/plaits/upstream/plaits/dsp/engine/additive_engine.cc=-mllvm -unroll-threshold=150;firmware/src/dinghy.c=-mllvm -inline-threshold=0;firmware/plaits/upstream/plaits/dsp/engine/grain_engine.cc=-mllvm -inline-threshold=48;firmware/plaits/upstream/plaits/dsp/engine2/phase_distortion_engine.cc=-mllvm -inline-threshold=48;firmware/plaits/upstream/plaits/dsp/engine2/six_op_engine.cc=-mllvm -inline-threshold=48;firmware/plaits/upstream/plaits/dsp/physical_modelling/resonator.cc=-mllvm -inline-threshold=48;firmware/plaits/upstream/plaits/dsp/physical_modelling/string.cc=-mllvm -inline-threshold=48"
+python3 -B tools/build.py --pattern-device-candidate --app-opt Oz --target fm1 --diagnostics distribution --build-number 9386
+
+build/pattern-device-candidate-distribution/fm1-braids-plaits-1.1.fwsc
+FM-1_9679386   815380 bytes
+SHA-256 9ee828614d9603b84fa79d3744d1586d1c999f96332fc3e8613d2f79ccc4c1b4
+
+The bank and generated images are included. To rebuild the combined bank from
+the original ADPCM sounds and Scale artwork, use Node.js 24 at the repository root.
+
+node tools/signe/scale/pack.cjs tools/signe/ambience/original.bin
+
+The knob and place names use the editable pixel rows in tools/signe/scale/letters.json.
+To rebuild the two label fonts, run this command.
+
+python3 tools/signe/scale/labels.py tools/signe/scale/bitmap.py
