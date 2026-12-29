@@ -1,0 +1,13 @@
+The FM-1 application is built from the repository root as described in BUILD-REPRODUCIBILITY.txt.
+This folder builds the same sound engine for a web browser. From the root run
+
+LC_ALL=en_US.UTF-8 sh web/emu/build.sh local
+
+Set CLANG and WASM_LD to Apple clang 21 and LLVM 23.1.6 wasm-ld if needed.
+The output is build/web/local.wasm. The sample data is tools/signe/ambience/signe_ambience.bin.
+
+Run python3 -B web/attic/pack.py to bundle the instrument in build/web/index.html.
+
+SHA-256
+e66d346bb0905796661f9635814a719c921d6c6911ac872012d772d9e95ae148  build/web/local.wasm
+da1c775cad9af3b028f9171958e144e38a8de737ee871705f4d2af65afa11dc1  build/web/index.html

@@ -1,0 +1,1541 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The attic's own FM-1. It plays inside /LOCAL; opened by itself, it goes there. -->
+<script>if (self === top && /^https?:$/.test(location.protocol)) location.replace('/LOCAL')</script>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#232126">
+<title>Local · Upstairs</title>
+<link rel="icon" type="image/png" href="brand/local-title.png">
+<style>/* SPDX-License-Identifier: GPL-3.0-only */
+:root {
+  color-scheme: dark;
+  --ink:#24252b; --metal:#d5cfbd; --paper:#f1ebd9;
+  --peach:#ed734f; --hi:#ffce82; --shade:#524e48;
+  --lcd:min(35vw,46.5dvh,464px);
+  --unit:calc(var(--lcd)/100);
+  --pad:calc(var(--unit)*6.6);
+  --btn:calc(var(--unit)*10);
+  --font:clamp(10px,calc(var(--unit)*3.12),14px);
+  --face:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; min-height:100dvh; display:grid; place-items:center; color:var(--ink);
+  font:500 var(--font)/1.2 var(--face);
+  background:radial-gradient(ellipse at 50% 0,#484243 0,#26242a 60%,#1a1a20);
+  -webkit-font-smoothing:antialiased;
+}
+main {width:max-content;padding:22px 0; user-select:none; -webkit-user-select:none}
+button {cursor:pointer; font:inherit; color:inherit; text-transform:uppercase; letter-spacing:.07em; font-weight:700;
+  display:flex; justify-content:center; align-items:center; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  appearance:none; border:0; padding:0; background:transparent; transition:filter .12s,box-shadow .08s}
+button:focus-visible,[role=slider]:focus-visible,input:focus-visible {outline:3px solid #e55434;outline-offset:3px;z-index:6}
+button:hover {filter:brightness(1.08)}
+button:active {filter:brightness(.95)}
+button>* {pointer-events:none}
+[hidden] {display:none!important}
+#desk {
+  position:relative; width:calc(var(--unit)*260);
+  border-radius:calc(var(--unit)*6); isolation:isolate;
+  background:linear-gradient(128deg,#e2decf,#dcd7c6 49%,#c6c0af);
+  box-shadow:inset 0 2px 1px #fff9eab3,inset 2px 0 3px #fffcf78c,inset -2px 0 3px #5b544973,
+    0 2px #847c71,0 5px #5d564c,0 8px #3c3834, 0 19px 22px -9px #050407aa,0 35px 85px -10px #06030aae;
+}
+#desk:before {
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:.18;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 145 145' xmlns='http://www.w3.org/2000/svg' width='145' height='145'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.7' d='M0 0h145v145H0z'/%3E%3C/svg%3E");
+}
+#field {display:grid;grid-template-columns:1fr auto 1fr;gap:calc(var(--unit)*7.4);padding:var(--pad) var(--pad) 0}
+#left,#right {display:flex; flex-direction:column; justify-content:space-between; min-width:0}
+.brand {display:flex;gap:calc(var(--unit)*2); align-items:center; height:calc(var(--unit)*15)}
+.brand img {display:block;height:100%;width:auto}
+h1,h2 {font:italic 600 calc(var(--unit)*14.8)/1 Georgia,serif;letter-spacing:-.088em;margin:-.1em 0 0}
+.brand span {margin-left:auto; flex:none; white-space:nowrap; font:700 .93em/1 var(--face); letter-spacing:.06em; border:1.4px solid; padding:.32em .4em;border-radius:3px}
+.brand h1 {height:100%;margin:0}
+#places {background:#1e1d23;border-radius:7px; padding:3px; box-shadow:0 1px 1px #fff9e1,0 -1px 1px #6f675b;display:grid;gap:3px}
+#places button {
+  height:calc(var(--unit)*13);background:linear-gradient(165deg,#3e3d44,#303036);
+  color:#eee9d9;border-radius:4px;justify-content:start;gap:calc(var(--unit)*3.6);
+  padding-left:calc(var(--unit)*4.7);font-size:1.29em;letter-spacing:.1em;
+  box-shadow:inset 0 1px #ffffff2e,inset 0 -2px 1px #0004,0 1px 1px #000;
+}
+#places i,#solo i,#audition [data-demo] i,.edits i {
+  flex:none;display:inline-block; width:.55em; height:.55em; border-radius:50%;
+  background:#17171c; box-shadow:0 1px 1px #fff3,inset 0 1px 1px #0006;
+}
+#places [aria-pressed=true] {color:var(--hi); background:linear-gradient(#242429,#323239);box-shadow:inset 0 2px 4px #0008}
+#places [aria-pressed=true] i,#audition [aria-pressed=true] i {
+  background:var(--hi); box-shadow:0 0 8px var(--hi),inset 0 1px 1px #fffc;
+}
+#transport,.edits,#timbre,.oct {display:flex; gap:calc(var(--unit)*2);align-items:center}
+#transport button,.edits button,#timbre button {
+  height:var(--btn);flex:1;gap:.6em;background:linear-gradient(#fff9e9,#e4decb);font-weight:750;
+  border-radius:5px;box-shadow:0 -1px 1px #968f81,inset 0 1px 1px #fff,0 3px 0 #a19a88,0 4px 1px #5a5348,0 5px 6px #4f4d4355;
+}
+#transport {margin-bottom:4px}
+#band {display:flex;flex:1;align-self:stretch;gap:9%;padding:2.6% 7%;margin:0 1px -2px 2px;
+  background:linear-gradient(130deg,#363238,#27262d 72%);border-radius:4px;
+  box-shadow:inset 0 2px 3px #100f15b0,0 1px 1px #fff9}
+#band i {flex:1;position:relative;background:#15151a;
+  mask:repeating-linear-gradient(0deg,#000 0 12%,transparent 12% 16.667%)}
+#band i:before {content:"";position:absolute;inset:0;background:linear-gradient(#ff724c 9%,var(--hi) 35%);
+  clip-path:inset(var(--level,100%) 0 0);transition:clip-path 55ms linear}
+#transport button {height:calc(var(--unit)*16);font-size:1.18em}
+#transport #stop {background:linear-gradient(#f58a60,#eb6443);box-shadow:0 -1px 1px #a34b30,inset 0 1px 1px #ffb991,0 3px #ac422a,0 4px 1px #582512,0 5px 6px #4f4d4355}
+#stop i,#audition [data-demo] i {border:0;width:.72em;height:.72em;background:currentColor;border-radius:0}
+#transport #stop:not(.running) {filter:saturate(.36)}
+#stop:not(.running) i {border-radius:50%}
+#audition [data-demo] i {height:.86em;clip-path:polygon(0 0,100% 50%,0 100%)}
+#audition [data-demo][aria-pressed=true] i {clip-path:none;height:.72em}
+.edits button {gap:.33em;letter-spacing:.045em;padding:0 .28em}
+.edits i {background:#a9a594;box-shadow:inset 0 1px 2px #0005}
+.edits .ready i {background:#0ba489;box-shadow:0 0 4px #00b391}
+.edits button[aria-pressed=true] i {background:#f65832;box-shadow:0 0 5px #ed3816}
+.edits button[aria-pressed=true],.oct button[aria-pressed=true] {color:#c33721}
+:is(#timbre,.edits,#transport) button:active,:is(#timbre,.edits,#transport) button.down {transform:translateY(2px);box-shadow:0 1px 2px #0005!important}
+#monitor {
+  width:calc(var(--unit)*108); height:calc(var(--unit)*108); position:relative;display:grid;place-items:center;
+  background:linear-gradient(145deg,#24252b,#100f16 65%,#211f24); border-radius:calc(var(--unit)*3.5);
+  box-shadow:inset 0 3px 6px #070509,inset 0 -1px #46454b,0 -2px 1px #888076,0 2px 1px #fff9e6;
+}
+#scene {display:block;width:var(--lcd);height:var(--lcd);image-rendering:pixelated;border-radius:3px;background:#14131a}
+#cabinet {position:absolute;width:var(--lcd);height:calc(var(--lcd) / 3);display:grid;
+  top:calc(50% + var(--lcd) / 6); grid-template-columns:repeat(3,1fr)}
+#cabinet button {background:none;box-shadow:none;border-radius:0}
+#cabinet button:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 2px #fff7dcaa;background:#fff7dc10}
+#beats {display:flex;gap:5px;position:absolute;bottom:calc(var(--unit)*1.4)}
+#beats i {width:calc(var(--unit)*3.2);height:3px;background:#39373a;border-radius:2px}
+#beats i.on {background:var(--hi);box-shadow:0 0 5px var(--hi)}
+.rail {
+  display:flex; gap:2px;background:#25242a; box-shadow:0 1px 2px #ffffed,0 -1px 2px #918c80;
+  padding:2px; border-radius:5px;
+}
+.rail button {flex:1; background:linear-gradient(#535256,#414046);color:#f8f2e2; height:var(--btn);border-radius:3px;box-shadow:inset 0 1px 1px #ffffff30,inset 0 -2px 1px #0003}
+.rail button[aria-pressed=true] {background:#242329;color:var(--hi);box-shadow:inset 0 2px 3px #0008;text-shadow:0 0 12px #ffce8270}
+#timbre {gap:calc(var(--unit)*3)}
+#timbre #soundsForPart {flex:1; justify-content:space-between;padding:0 .95em;letter-spacing:.05em}
+#tone {font-size:1.07em}
+#knobs select {min-width:0;width:100%;align-self:center;font:inherit;font-weight:650;
+  color:var(--paper);background:#343238;border:1px solid #16151b;padding:.65em .2em;border-radius:4px;
+  letter-spacing:.01em;text-align:center;cursor:pointer}
+#knobs.tuning {grid-template-rows:1fr 1fr}
+#piano button[data-pitch]::before {content:attr(data-pitch);font-weight:750;position:absolute;bottom:24%;color:var(--ink)}
+#piano button.tonic:not(.on)::before {color:#0b7f6c}
+#piano button.on[data-pitch]::after {display:none}
+#timbre button span {color:#776e62; font-size:.86em}
+.oct {gap:.7em;text-transform:uppercase;letter-spacing:.07em;font-weight:700;font-size:.88em}
+#timbre .oct button {font-size:1.65em;width:var(--btn);letter-spacing:0}
+#knobs {display:grid;gap:calc(var(--unit)*2) calc(var(--unit)*3);grid-template-columns:1fr 1fr; margin:0 -.24em}
+.dial {display:grid;justify-items:center; gap:calc(var(--unit)*1); cursor:ns-resize;touch-action:none}
+.dial label {font-size:.93em;text-transform:uppercase;letter-spacing:.095em;font-weight:750;cursor:inherit}
+.dial .cap {width:calc(var(--unit)*19.5);height:calc(var(--unit)*19.5);border-radius:50%;display:grid;place-items:center;position:relative}
+.cap:before {content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 40deg,#757169 0 280deg,transparent 280deg);
+  background:conic-gradient(from 220deg,#bd5134 0 var(--angle),#948e82 var(--angle) 280deg,transparent 280deg);
+  mask:radial-gradient(closest-side,transparent 89%,#000 91%)}
+.cap b {width:80%;height:80%;position:relative;border-radius:50%;background:repeating-conic-gradient(#161619 0deg 3deg,#39373a 3deg 6deg);
+  box-shadow:0 2px 1px #100f13,1px 5px 6px #302c2588;display:grid;place-items:center}
+.cap b:before {content:"";width:89%;height:89%;border-radius:50%;background:linear-gradient(141deg,#55545b,#29292e 70%);box-shadow:inset 1px 1px 2px #ffffff3b, inset -1px -1px 2px #111}
+.cap b:after {content:"";width:6%;height:30%;position:absolute;top:6%;background:#fff5dc;border-radius:1px;transform-origin:50% 147%;transform:rotate(calc(var(--angle) - 140deg))}
+.dial:active .cap b {box-shadow:0 2px #211f1b,0 3px 5px #221f1b99}
+#right {padding-bottom:4px}
+#under,.hint,.slider,#audition,.listen,.pair,#options {display:flex;align-items:center}
+#under {justify-content:space-between;gap:1em;min-height:calc(var(--unit)*14);padding:0 var(--pad)}
+.hint {gap:.76em; font-size:1.12em;letter-spacing:.004em;min-width:0}
+#guide {color:#625e56;border:1.3px solid; width:1.45em;height:1.45em; border-radius:50%;flex:none; font-size:1em;letter-spacing:0}
+#cue {font-weight:560}
+.slider {font-size:.9em;font-weight:750;text-transform:uppercase;gap:1em;letter-spacing:.1em;justify-content:space-between; width:calc(var(--unit)*47);flex:none}
+.slider input {width:100%;min-width:0;margin:0;appearance:none;height:21px;cursor:ew-resize;touch-action:none;
+  background:linear-gradient(to right, transparent 49.55%,#6e655a 49.55% 50.45%,transparent 50.45%)}
+.slider input::-webkit-slider-runnable-track {background:#343137;border-radius:4px;height:6px;box-shadow:0 1px #fff9e8,inset 1px 2px 3px #17151a}
+.slider input::-webkit-slider-thumb {appearance:none;width:22px;height:19px;border-radius:3px;margin-top:-7px;background:linear-gradient(to right,#38373d 45%,#f9e6c5 45% 55%,#38373d 55%);box-shadow:0 2px #151517,0 3px 4px #0008,inset 0 1px #ffffff36}
+#piano {margin:0 var(--pad);background:#1f1f26;border-radius:5px; height:calc(var(--unit)*38);padding:4px;position:relative;display:flex;gap:2px;touch-action:none;box-shadow:0 1px 1px #ffffeb}
+#piano button {touch-action:none; align-items:flex-end; padding-bottom:calc(var(--unit)*3.3); flex:1;border-radius:2px 2px 4px 4px;z-index:1;
+ background:linear-gradient(#cac6ba,#fbf8ea 19%,#f5f1e2 89%,#fffbec 94%,#ccc6b6 96%,#b1a897);color:#79766e;
+ box-shadow:inset 1px 0 #fff, inset -1px 0 #d0cbbe,inset 0 2px 4px #0002;position:relative;font-size:.98em}
+#piano button.dark {background:linear-gradient(#22222a,#36363d 19%,#26252b 86%,#101118 92%); color:#cccbc6;
+ position:absolute;width:3.82%;height:58%;top:4px;transform:translateX(-50%);z-index:2;box-shadow:inset 0 2px 3px #111,inset 1px 0 1px #595862,1px 3px 3px #120f1b66;
+ padding-bottom:calc(var(--unit)*2.6);font-size:.77em;letter-spacing:.02em}
+#piano button.on {background:linear-gradient(#c3ac91,#ffeac2 30%,var(--hi) 94%,#ae8056 96%); color:#29262e;box-shadow:inset 0 2px 5px #230c0855}
+#piano button.reply:not(.on) {background:linear-gradient(#86a5a2,#90f1d6 82%,#55c7ab);color:#173e3c}
+#piano button.dark.on {background:linear-gradient(#43261f,#ad523b 80%,#211717 94%);color:#ffefd8}
+#piano button:hover {filter:none;color:#c34624}
+#piano button.on:after {content:"";width:5px;height:5px;background:#9d4327;border-radius:100%;position:absolute;bottom:1.0em}
+#piano button.dark.on:after {display:none}
+#audition {margin-top:calc(var(--unit)*5);padding:0 var(--pad);height:calc(var(--unit)*18);justify-content:space-between;position:relative;
+ background:linear-gradient(#323137,#29282d);color:var(--paper);border-radius:0 0 calc(var(--unit)*6) calc(var(--unit)*6);
+ box-shadow:inset 0 1px 1px #0a0a0d,0 2px #1a191e,0 6px 0 #19191d;overflow:hidden}
+#options,.listen {gap:calc(var(--unit)*2.6)}
+#listenLabel {font-weight:750;gap:.62em;letter-spacing:.08em;color:var(--hi);font-size:1.06em;height:var(--btn)}
+#solo:disabled {opacity:.45;cursor:default}
+.pair {gap:2px; border:2px solid #151419;border-radius:6px;overflow:hidden;background:#151419;box-shadow:0 1px 1px #fff2}
+.pair button,#solo {gap:.54em; padding:0 calc(var(--unit)*2.4); height:var(--btn);font-size:1em;letter-spacing:.035em}
+.pair button {background:linear-gradient(#514f56,#423f47);box-shadow:inset 0 1px #ffffff1f,inset 0 -2px #0003}
+.pair button[aria-pressed=true] {background:#211f25;color:var(--hi);box-shadow:inset 0 2px 3px #0c0b11}
+#solo {padding:0}
+#solo[aria-pressed=true] {color:var(--hi)}
+#solo i {width:.72em;height:.72em}
+#mute {width:2em;height:2.4em}
+#mute svg {width:1.9em}
+#mute[aria-pressed=false] svg g path+path,#mute[aria-pressed=true] svg g path:first-child {display:none}
+#mute[aria-pressed=true] {color:var(--peach)}
+#elapsed {position:absolute;bottom:0;left:0;height:3px;background:var(--hi);transition:width .06s linear}
+dialog {border:0;color:var(--ink);background:#f1ebda;max-height:88dvh;padding:34px;width:min(535px,93vw);font:15px/1.42 var(--face);border-radius:16px;box-shadow:0 18px 90px #0009}
+dialog::backdrop {background:#131217b5;backdrop-filter:blur(3px)}
+#close {position:absolute;right:17px;top:17px;width:32px;height:32px;border:1px solid;border-radius:50%;font-size:20px;letter-spacing:0}
+h2 {font-size:39px;letter-spacing:-.055em}
+hr {border:0;border-top:1px solid #6358444f}
+kbd {font:600 12px monospace;display:inline-block;padding:.12em .38em;border-radius:4px;box-shadow:0 2px #a19b8f;border:1px solid #c4bdb1;background:#fff8e8}
+.fine {font-size:13px;color:#615d56;margin-bottom:0}
+@media (max-height:585px) and (min-width:761px) { :root {--lcd:min(35vw,270px);--font:9px} }
+@media (max-width:760px) {
+  :root {--lcd:min(50vw,310px);--unit:min(.50vw,3.1px);--pad:3.3vw;--btn:36px;--font:clamp(10px,2.5vw,12px)}
+  main {padding:10px 0 18px}
+  #desk {width:min(97vw,610px)}
+  #field {grid-template-columns:1fr auto;gap:3vw; padding:var(--pad) var(--pad) 0}
+  #monitor {width:calc(var(--lcd) + 12px);height:calc(var(--lcd) + 12px)}
+  #beats {display:none}
+  #left {gap:7px}
+  .brand {height:calc(var(--unit)*14)}
+  .brand span {font-size:.78em}
+  #places {gap:2px}
+  #places button {height:calc(var(--unit)*15.4);font-size:1.03em;padding-left:.84em;gap:.84em}
+  #transport button {height:34px;font-size:.93em;gap:.35em}
+  #right {grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:9px 8px}
+  #timbre {gap:7px}
+  #timbre #soundsForPart {padding:0 .5em;gap:0}
+  #timbre button span {display:none}
+  .oct {gap:4px}
+  #timbre .oct button {width:27px;height:33px}
+  #views {grid-column:1;grid-row:3}
+  .edits {grid-column:2;grid-row:3}
+  .rail button {height:30px}
+  #knobs.tuning {grid-template-rows:auto}
+  #knobs select {font-size:.98em;letter-spacing:0}
+  #knobs {grid-template-columns:repeat(4,1fr); grid-column:1/3;grid-row:2; margin:0}
+  .dial .cap {width:52px;height:52px}
+  .dial label {margin-top:2px}
+  #under {min-height:51px;gap:.8em;padding:4px var(--pad) 6px}
+  .hint {font-size:1.1em}
+  #guide {min-width:22px;height:22px}
+  .slider {flex-direction:column;gap:.16em;width:24%}
+  #piano {height:100px;gap:1px;padding:3px}
+  #piano button {padding-bottom:12px}
+  #piano button.dark {font-size:0;top:3px;width:4.2%}
+  #piano button.on:after {bottom:6px;width:3px;height:3px}
+  #audition {display:grid;gap:8px;height:auto;padding:12px var(--pad);margin-top:13px}
+  #audition,.listen,#options {grid-template-columns:1fr;width:100%}
+  .listen,#options {justify-content:space-between}
+  .listen {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .listen .pair {min-width:0}
+  .pair {flex:1}
+  #editions,#night {flex:0 1 42%}
+  .pair button {flex:1;padding:0;gap:.34em;font-size:.94em}
+  #listenLabel {letter-spacing:.02em;font-size:.96em;gap:.32em}
+}
+@media (max-width:365px) {
+  .brand span,#stop i,#audition .pair i {display:none}
+  #places button {padding-left:.5em;font-size:.95em}
+  .slider {width:22%}
+}
+@media (prefers-reduced-motion: reduce) {*,*:before,*:after {transition:none!important}}
+#notes summary {cursor:pointer;font-weight:700;padding:.72em 0}
+#notes summary::marker {color:#984a2c}
+#notes details {border-top:1px solid #63584445}
+#notes details p {margin:.2em 0 1em}
+#notes h2 {margin:0 0 .2em}
+#views button {padding-inline:.25em;min-width:0}
+.embed body {min-height:0;background:none}
+.embed main {display:none}
+</style>
+</head>
+<body>
+<main>
+  <div id="desk">
+    <div id="field">
+      <section id="left" aria-label="Place and transport">
+        <div class="brand">
+          <h1><img src="brand/local-title.png" alt="LOCAL" width="168" height="205"></h1><span>FM–1</span>
+        </div>
+        <div id="places" role="group" aria-label="Places">
+          <button data-place="0"><i></i>PORTER ST</button>
+          <button data-place="1"><i></i>DOWNSHORE</button>
+          <button data-place="2"><i></i>HUDSON</button>
+          <button data-place="3"><i></i>UNDERCITY</button>
+        </div>
+        <div id="transport">
+          <button id="stop" data-button="12" title="Start the count · Space"><i></i><span>Play</span></button>
+          <div id="band" role="img" aria-label="Bass, Keys, Lead and Kit activity" title="Bass · Keys · Lead · Kit">
+            <i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+      </section>
+      <section id="monitor" aria-label="FM-1 display">
+        <canvas id="scene" width="240" height="240" aria-label="Local scene"></canvas>
+        <div id="cabinet" role="group" aria-label="Choose an instrument" hidden></div>
+        <div id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </section>
+      <section id="right" aria-label="Sounds and controls">
+        <div id="parts" class="rail" role="group" aria-label="Your instrument">
+          <button data-lane="0">Bass</button><button data-lane="1">Keys</button><button data-lane="2">Lead</button>
+        </div>
+        <div id="timbre">
+          <button id="soundsForPart" title="Show instruments · T"><span>Tone</span> <b id="tone">Wire</b></button>
+          <div class="oct">
+            <button data-button="0" aria-label="Octave down" title="Down an octave · [">−</button>
+            <span>Oct</span><button data-button="1" aria-label="Octave up" title="Up an octave · ]">+</button>
+          </div>
+        </div>
+        <div id="views" class="rail" role="group" aria-label="View">
+          <button data-button="8" title="Return to the scene · Hold to see the guide">Home</button>
+          <button data-button="3" title="Four faders · SEL on FM-1 · Q">Mix</button>
+          <button data-button="2" title="Effects">FX</button>
+          <button data-button="5" title="Tap for tremolo or hold for a short pulse">LFO</button>
+          <button data-button="7" title="MIDI settings · O">GLO</button>
+        </div>
+        <div id="knobs"></div>
+        <div class="row edits">
+          <button data-button="10" title="Undo your last gesture · U · ARP on FM-1"><i></i>Undo</button>
+          <button data-button="9" title="Lock or unlock this part · Save on FM-1" aria-pressed="false"><i></i>Lock</button>
+          <button data-button="11" title="Show or hide the piano roll · Hold three seconds to clear this part">Seq</button>
+          <button data-button="6" title="Change key and scale · E · Hold two seconds while stopped to clear the notes in this place">Edit</button>
+          <button data-button="13" title="Freeze or release the band · R · Cue the last loop at rest"><i></i>Rec</button>
+        </div>
+      </section>
+    </div>
+    <section id="under" aria-label="Playing tips and sound controls">
+      <div class="hint">
+        <button id="guide" aria-label="Playing guide" title="Show keys and controls">?</button>
+        <span id="cue" aria-live="polite">Loading the instrument…</span>
+      </div>
+      <label class="slider"><span id="characterLabel">Character</span> <input id="shape" type="range" min="-32" max="32" value="0" aria-label="Lane character" title="SELECT on HOME. Double click for the original sound."></label>
+      <label class="slider">Filter <input id="sweep" type="range" min="0" max="127" value="64" aria-label="Master filter" title="Low pass · Open · High pass. Double click for Open."></label>
+    </section>
+    <section id="piano" aria-label="Playable keyboard"></section>
+    <div id="audition">
+      <div class="listen">
+        <div class="pair">
+          <button data-demo="reprise" id="listenLabel" title="Play three bass figures and listen for their return on Lead"><i></i>Reprise</button>
+          <button data-demo="upstairs" title="A 33-second performance on PORTER ST · Play a key to take over"><i></i>Upstairs</button>
+        </div>
+        <div class="pair">
+          <button data-demo="across" title="Two bars of playing, then the band takes it from there"><i></i>Across</button>
+          <button data-demo="twice" title="Teach three notes and hear them back"><i></i>Twice</button>
+        </div>
+        <div class="pair">
+          <button data-demo="short" title="Three clipped notes"><i></i>Short</button>
+          <button data-demo="held" title="The same three notes, held"><i></i>Held</button>
+        </div>
+        <div class="pair">
+          <button data-demo="up" title="Play up, then back"><i></i>Rising</button>
+          <button data-demo="down" title="Play down, then the very same ending"><i></i>Falling</button>
+        </div>
+      </div>
+      <div id="options">
+        <div class="pair" id="night" hidden>
+          <button data-demo="train" title="Two piano chords in UNDERCITY · Play a key to take over"><i></i>Night Train</button>
+        </div>
+        <button id="solo" aria-pressed="false" title="Drop the other players out for the end of each example"><i></i>Solo reply</button>
+        <div class="pair" id="editions" aria-label="Audition version">
+          <button id="then" aria-pressed="false" title="Audition the same phrase on build 3902">3902</button>
+          <button id="now" aria-pressed="true" title="Audition the new version">New</button>
+        </div>
+        <button id="mute" aria-pressed="false" title="Mute speakers" aria-label="Mute speakers">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9H6L12 4V20L6 15H2Z"/><g stroke="currentColor" stroke-width="1.7" fill="none"><path d="M15 8Q19 12 15 16M18 5Q25 12 18 19"/><path d="M15 9L21 15M21 9L15 15"/></g></svg>
+        </button>
+      </div>
+      <div id="elapsed"></div>
+    </div>
+  </div>
+  <dialog id="notes" aria-labelledby="guideTitle">
+    <button id="close" aria-label="Close guide">×</button>
+    <h2 id="guideTitle">Play Local</h2>
+    <p>Press <kbd>Space</kbd> to start the count. Play <kbd>A</kbd> <kbd>D</kbd> <kbd>G</kbd>. Play them again in the same rhythm, then leave a gap. Listen for a reply and watch the turquoise keys.</p>
+    <p>Press <kbd>Space</kbd> again to stop. The keys still sound on their own.</p>
+    <details>
+      <summary>Hear the band answer</summary>
+      <p>Play <kbd>B</kbd> <kbd>A</kbd> <kbd>N</kbd> twice in the same rhythm. Three amber squares mark the notes. Turquoise shows when the band borrows them. Each place has its own Small Music Model.</p>
+      <p>Try <b>Twice</b> to hear it happen. In <b>Reprise</b> the lead borrows three bass lines. The four marks between bars show the phrases this place remembers. Turn on <b>Solo reply</b> to hear the answers on their own.</p>
+      <p><b>Short</b> and <b>Held</b> play the same three notes for different lengths of time. <b>Rising</b> and <b>Falling</b> start in opposite directions and end on the same notes. <b>Across</b> carries a note into the next bar.</p>
+      <p>Hear a full performance on PORTER ST with <b>Upstairs</b>. <b>Night Train</b> starts with two chords in UNDERCITY. Listen for the snare to drop to half time.</p>
+      <p>Play a white key during an example to take over. <b>Stop</b> or <kbd>Esc</kbd> returns to your own music.</p>
+    </details>
+    <details>
+      <summary>Parts, sounds and places</summary>
+      <p>Switch between Bass, Keys and Lead with <kbd>←</kbd> <kbd>→</kbd>. The other parts keep playing. Press <kbd>T</kbd> or click the sound name. Pick one of the three pictures, or use <kbd>↑</kbd> <kbd>↓</kbd> to change sounds.</p>
+      <p>Click a place name to travel. On an FM-1, press <b>ENV</b>, turn <b>SELECT</b> to the picture you want, then press <b>ENV</b> again. <b>HOME</b> stays here.</p>
+      <p>Press <kbd>Q</kbd> for Mix or <kbd>W</kbd> for Places. On the FM-1 those are <b>SEL</b> and <b>ENV</b>. Press <kbd>Backspace</kbd> for Home.</p>
+      <p>On the FM-1, turn <b>PRESETS</b> to switch parts and <b>ALGORITHM</b> to change sounds. <b>SELECT</b> changes Character on Home, the band’s level in Mix and the filter in FX.</p>
+    </details>
+    <details>
+      <summary>Tempo, key, scale and mix</summary>
+      <p>Drag a knob up or down. <b>Tempo</b> sets the pace. <b>Rhythm</b> brings in the drums. <b>Drift</b> varies the answers. <b>Feeling</b> changes how long each note rings. On FX, try <b>Echo</b>, <b>Reverb</b>, <b>Drive</b> and <b>Ambiance</b>.</p>
+      <p>Press <kbd>E</kbd> for <b>Edit</b>. Turn the first two knobs or choose a key and scale by name. Hold <kbd>Z</kbd> <kbd>C</kbd> <kbd>B</kbd> and switch from major to minor. The mint arrow marks the root.</p>
+      <p>Try a chord on Keys in HUDSON. Turn up <b>Feeling</b> on Home, then try it again. <b>Character</b> shapes all three sounds on the part you’re playing. Double-click it to reset. In Mix it becomes <b>Level</b>. Turn it down to hear the place on its own. When you move to another place, the band returns to full volume.</p>
+      <p>The browser uses Local’s clock. If PLAY waits for MIDI, open <b>GLO</b> with <kbd>O</kbd> and turn Clock and Transport from IN to OFF. Press <b>Home</b>, then <kbd>Space</kbd>.</p>
+    </details>
+    <details>
+      <summary>Layer, lock and undo</summary>
+      <p>Play one or two bars for a two-bar loop. Keep playing into bar three for four bars, or into bar five for six. A short edit keeps the full loop.</p>
+      <p>Play in a gap to add a note, or play on a note to replace it. Play over two notes of the same run to replace the run. Undo with <kbd>U</kbd> or <b>ARP</b> on the FM-1.</p>
+      <p><b>Lock</b> turns your notes pink. Play over them, then lift the last key to bring them back on the next bar. Tap again to unlock. On the FM-1 use <b>SAVE</b>.</p>
+      <p><b>Rec</b> or <kbd>R</kbd> freezes up to four bars. Play over the band, then press it again to let the band improvise. At a stop, Rec cues the last loop. Press Space for the count and play a lead-in. The loop joins on the next downbeat.</p>
+    </details>
+    <details>
+      <summary>Show or clear notes</summary>
+      <p>Tap <b>Seq</b> to hide or show the piano roll. To clear just one part, unlock it and hold <b>Seq</b> for three seconds.</p>
+      <p>To clear the notes, locks and recorded loop in this place, stop and hold <b>Edit</b> alone for two seconds. Release early to cancel. Your sounds, tuning, effects and levels stay as you set them.</p>
+    </details>
+    <p class="fine">Local remembers your settings, locks and a loop for each place when browser storage is available. Stop and let the sound fade before closing.</p>
+  </dialog>
+  <noscript>Playing Local needs JavaScript and WebAssembly.</noscript>
+</main>
+<script type="application/octet-stream" data-build="FM-1_9679386" data-sha256="e66d346bb0905796661f9635814a719c921d6c6911ac872012d772d9e95ae148" id="newModule">__CURRENT__</script>
+<script type="application/octet-stream" id="oldModule"></script>
+<script type="application/octet-stream" data-build="FM-1_9679386" data-sha256="a6e0eace291e58b599bbc434d4e96223b2ed15334ab9f8e9cbe7309862afee8d" id="sounds">__SOUNDS__</script>
+<script id="engine">// SPDX-License-Identifier: GPL-3.0-only
+// The worklet and the offline audition use exactly the same key presses.
+// Both use the firmware for the band, the sample playback and the display.
+const WHITE = [0,2,4,6,7,9,11,12,14,16,18,19,21,23,24,26]
+const BLACK = [1,3,5,8,10,13,15,17,20,22,25]
+const SHORT = [[0,7,1],[3,9,1],[6,11,2]]
+const ENDING = [[16,11,1],[19,10,1],[22,7,2]]
+const THREE = [[0,4,.82],[2,7,.75],[4,5,1.22]]
+// Two bars with a held pickup and a slightly late landing. From
+// there until Stop the example sends no gestures to the instrument.
+const ACROSS = [[.05,7,1.13],[2.02,9,1.56],[5.22,8,1.7],[7.75,6,1.4],[10.04,7,2.55],
+                [14.64,11,4.72],[20.12,9,.95],[22.04,8,1.1],[24.04,7,2.33],[28.33,6,1.8]]
+// Three bass figures, six and four bars apart. The player never
+// touches Lead. Let the instrument choose its own way back.
+const REPRISE = [
+  [.36,0,1.42],[3.08,4,1.05],[6.15,7,1.26],[8.22,3,1.78],[11.45,5,1.1],[14.05,4,1.2],
+  [96.14,2,1.3],[98.94,3,1],[101.1,5,1.52],[103.96,7,3.99],
+  [160.14,6,2.2],[164.28,4,2.32],[167.23,3,1.2],[170.02,1,3.4]
+]
+// One bar of count, then two chords on Keys. The band plays the
+// break, the slow answer and the return without any more input.
+const TRAIN = [[16,0,3],[16,2,3],[16,4,3],[20,2,5],[20,4,5],[20,6,5]]
+const EXAMPLES = {
+  twice: [...THREE, ...THREE.map(([t,n,g])=>[t+16,n,g])],
+  short: SHORT,
+  held: [[0,7,2.7],[3,9,2.7],[6,11,5.9]],
+  up: [...SHORT, ...ENDING],
+  down: [[0,11,1],[3,9,1],[6,7,2], ...ENDING]
+}
+
+// A performance on the physical controls. Time is measured in sixteenths.
+// Pitch, accents, the backing and every answer still come from Local.
+function upstairs(previous=false) {
+  const events=[]
+  const add=(t,kind,k,v)=>events.push([t+.08,kind,k,v])
+  const hold=(t,kind,k,length)=>{
+    add(t,kind,k,1)
+    add(t+length,kind,k,0)
+  }
+  const tap=(t,k)=>hold(t,'button',k,.42)
+  const black=(t,k,d)=>hold(t,'key',BLACK[k],d)
+  const line=(t,notes)=>{
+    for (const [at,k,d] of notes) hold(t+at,'key',WHITE[k],d)
+  }
+  if (previous) tap(0,12)
+  line(32,[[0,9,1.2],[2.07,9,.9],[5,11,2.3],[8,12,3.6],[11.86,11,2.6],
+           [16,8,1],[18.2,8,1],[21.2,7,3]])
+  if (previous) tap(57.33,9)
+  black(87.66,3,7.86)
+  black(88.13,0,7.5)
+  black(107.1,5,4.5)
+  for (const [t,target] of [[108.8,57],[110,53],[111,46],[113,41],[117,36],
+                            [119,39],[121,47],[124,53],[127.2,64]]) add(t,'filter',0,target)
+  black(125,10,2.8)
+  add(126.1,'part',0,1)
+  add(126.3,'turn',3,9)
+  line(128,[[0,9,.92],[2.03,9,1.18],[5.02,11,2.38],[8.02,12,3.13],
+            [11.8,13,1.8],[14.18,14,2.83],[17.06,13,2.46],[20.08,11,1.32],[22.02,9,2.75]])
+  if (previous) tap(153.75,9)
+  black(167.9,3,15.82)
+  add(174.3,'turn',5,10)
+  black(175.82,0,7.9)
+  black(183.9,6,6.8)
+  add(190,'turn',3,-10)
+  add(191,'part',0,2)
+  line(192,[[0,7,1.35],[3.03,9,1.38],[6.04,11,1.67]])
+  add(197,'turn',5,-7)
+  if (previous) tap(200.71,9)
+  black(246.03,3,25.6)
+  black(253,0,18.72)
+  black(252.4,5,11.4)
+  line(272,[[0,14,2.72]])
+  tap(274.9,12)
+  return previous ? events : events.map(([t,...gesture])=>[t-16,...gesture])
+}
+
+class Instrument {
+  constructor(module, saved, sounds, opening=0) {
+    const e = this.e = new WebAssembly.Instance(module, {}).exports
+    e.__wasm_call_ctors()
+    if (e.storage) {
+      this.journal = new Uint8Array(e.memory.buffer, e.storage(), e.storage_bytes())
+      if (saved?.length === this.journal.length) this.journal.set(saved)
+      else saved = null
+    }
+    if (sounds && e.ambience && sounds.length === e.ambience_bytes())
+      new Uint8Array(e.memory.buffer, e.ambience(), sounds.length).set(sounds)
+    // Opening zero keeps the last visit or starts a new journal on PORTER ST.
+    if (e.init(saved ? 1 : 0, opening) !== 44100 || e.frames() !== 256) throw Error('Unsupported audio format')
+    this.serial = e.serial?.()
+    this.samples = new Int32Array(e.memory.buffer, (e.buffer || e.render)(), 512)
+    this.pixels = new Uint16Array(e.memory.buffer, e.screen(), 240*240)
+    this.values = new Uint32Array(e.memory.buffer, e.state(), e.state_size?.() || 32)
+    this.keys = this.buttons = 0
+    this.edges = []
+  }
+
+  state() {
+    this.e.state()
+    return this.values
+  }
+
+  // Edges that arrive together (especially on touchscreen taps and
+  // computer-key repeats) must make it through distinct scanner ticks.
+  input(kind, id, value) {
+    // Earlier comparison modules put the mixer on GLO.
+    if (kind==='button' && id===3 && !this.e.part) id=7
+    if (kind === 'tone') this.pick = [id,value]
+    else if (kind === 'part') {
+      if (this.e.part) this.e.part(value)
+      else this.e.turn(1,value-this.state()[2])
+    }
+    else if (kind === 'shape') this.e.shape?.(value)
+    else if (kind === 'level') this.e.level?.(value)
+    else if (kind === 'place') {
+      if (this.e.place) this.e.place(value)
+      else this.e.turn(6,value-this.state()[1])
+    }
+    else if (kind === 'turn') {
+      this.e.turn(id, value)
+      if (id===4 || id===5) this.routePending=true
+    }
+    else if (kind === 'filter') {
+      this.target = value
+      this.passes = 2
+    }
+    else this.edges.push([kind,id,value])
+  }
+
+  edge(kind, id, value) {
+    const bit = 1 << id
+    if (kind === 'key') {
+      this.keys = (this.keys & ~bit) | (value ? bit : 0)
+      this.e.key(id, value)
+    } else {
+      this.buttons = (this.buttons & ~bit) | (value ? bit : 0)
+      this.e.button(id, value)
+    }
+  }
+
+  render() {
+    if (this.passes) {
+      if (this.e.sweep) this.e.sweep(this.target)
+      else this.e.turn(0, this.target-this.state()[11])
+      --this.passes
+    }
+    if (this.edges.length) {
+      let keys = 0, buttons = 0
+      while (this.edges.length) {
+        const [kind, id, value] = this.edges[0]
+        if (kind === 'key') {
+          if (keys & (1 << id)) break
+          keys |= 1 << id
+        } else {
+          if (buttons & (1 << id)) break
+          buttons |= 1 << id
+        }
+        this.edges.shift()
+        this.edge(kind, id, value)
+      }
+    }
+    // A shelf picture names both the lane and the sound.
+    if (this.pick) {
+      const [part,tone]=this.pick, s=this.state()
+      this.pick=null
+      if (this.e.pick) this.e.pick(part,tone)
+      else if (s[24] && !(this.buttons&(1<<12))) {
+        if (part!==s[2]) this.e.part(part)
+        this.e.turn(0,tone-this.state()[14])
+      }
+    }
+    this.e.render()
+    // The scanner processes encoder steps at the end of a block. The
+    // visitor can be back on HOME before the next LCD refresh.
+    if (this.routePending) {
+      this.routePending=false
+      const s=this.state()
+      if (s[3]===3) this.external=!s[18] || !s[19]
+    }
+    return this.samples
+  }
+
+  release() {
+    this.pick = null
+    this.edges.length = 0
+    for (let i = 0; i < 27; ++i) if (this.keys & (1 << i)) this.edge('key',i,0)
+    for (let i = 0; i < 14; ++i) if (this.buttons & (1 << i)) this.edge('button',i,0)
+  }
+
+  tap(id) {
+    this.edge('button', id, 1)
+    this.render()
+    this.edge('button', id, 0)
+    this.render()
+  }
+
+  picture() {
+    return {state:this.state().slice(), screen:this.pixels.slice(), buttons:this.buttons, external:this.external}
+  }
+}
+
+class Example {
+  constructor(module, name, place, solo, previous, sounds) {
+    this.name = name
+    this.previous = previous
+    this.solo = solo
+    this.concert = name==='upstairs'
+    this.reprise = name==='reprise'
+    this.train = name==='train'
+    if (this.concert || this.train) place=0
+    const ins = this.ins = new Instrument(module,null,sounds,this.train ? 4 : 0)
+    if (place) {
+      ins.input('place',0,place)
+      ins.render()
+      ins.tap(8)
+    }
+    if (this.reprise || this.train) {
+      ins.input('part',0,this.train ? 1 : 0)
+      ins.render()
+      ins.tap(8)
+    }
+    if (previous) {
+      ins.render()
+      ins.tap(8)
+    }
+    this.across = name==='across'
+    const notes = this.concert ? [] : this.train ? TRAIN : this.reprise ? REPRISE : this.across ? ACROSS : EXAMPLES[name]
+    const end = Math.max(...notes.map(([t, , g]) => t+g))
+    const pickup = previous ? 16 : 0
+    this.answer = pickup+(name==='twice' && !previous?16:end > 16 ? 48 : 32)
+    this.stop = this.concert ? previous ? 275 : 259 : name==='twice' && !previous ? 48 : this.answer+16
+    if (this.across) {
+      this.answer = pickup+32
+      // Two contrasting sections and a lift can delay the return
+      // until bar 22. Let the new downbeat develop into a full phrase.
+      this.stop = pickup+25*16
+    }
+    if (this.reprise) {
+      this.answer = pickup+16
+      this.stop = pickup+20*16
+    }
+    if (this.train) {
+      this.answer = 32
+      this.stop = 18*16
+    }
+    this.increment = 256*ins.state()[12]/(44100*15)
+    // The input scan for each block runs just before the next block.
+    // Place changes cost two renders after the new count begins.
+    this.step = previous ? -.18 : ((place ? 3 : 1)+(this.reprise || this.train ? 3 : 0))*this.increment
+    this.events = previous ? [[0,'button',12,1],[.08,'button',12,0]] : []
+    for (const [time, key, gate] of notes) {
+      const t=pickup+time+(this.reprise ? 0 : .08)
+      this.events.push([t,'key',WHITE[key],1],[t+gate,'key',WHITE[key],0])
+    }
+    // Only the historical comparison needed an explicit gesture.
+    if (previous) this.events.push([16.68+end,'button',9,1],[16.93+end,'button',9,0])
+    this.events.push([this.stop,'button',12,1],[this.stop+.2,'button',12,0])
+    if (this.concert) this.events=upstairs(previous)
+    this.events.sort((a,b)=>a[0]-b[0])
+    this.next = 0
+    this.isolated = false
+    this.finished = false
+    this.manual = false
+  }
+
+  isolate(on) {
+    if (this.isolated === on) return
+    // Hold the real mute keys around the answering instrument.
+    for (const k of (this.reprise ? [0,1,3] : [0,2,3])) this.ins.edge('key',BLACK[k],+on)
+    this.isolated = on
+  }
+
+  takeOver() {
+    if (this.manual) return
+    this.manual = true
+    this.isolate(false)
+    this.ins.release()
+  }
+
+  advance() {
+    if (this.manual) return
+    while (this.next < this.events.length && this.events[this.next][0] <= this.step) {
+      const [,kind,id,value] = this.events[this.next++]
+      this.ins.input(kind,id,value)
+    }
+    if (this.reprise) {
+      const t=this.step-(this.previous ? 16 : 0)
+      this.isolate(this.solo && (t>=16 && t<96 || t>=112 && t<160 || t>=176 && t<320))
+    } else if (!this.concert && !this.across && !this.train) this.isolate(this.solo && this.step >= this.answer+5.75 &&
+      this.step < this.answer+16)
+    this.step += this.increment
+    this.finished = this.step >= this.stop+this.increment*(this.concert || this.train ? 260 : 105)
+  }
+
+  status() {
+    return {name:this.name, previous:this.previous, step:this.step, answer:this.answer,stop:this.stop,
+            manual:this.manual, isolated:this.isolated}
+  }
+}
+
+// Changes of instrument fade at block boundaries. The live journal is
+// never replaced by an example or a different firmware version.
+class Player {
+  constructor(modules, saved, send, sounds) {
+    this.modules = modules
+    this.send = send
+    this.live = new Instrument(modules[0], saved, sounds)
+    // The first sound belongs to the gesture that opened the audio device.
+    // Stop the initial count before exposing this voice to the speakers.
+    // This also makes the very first PLAY an ordinary edge on both pages.
+    if (this.live.state()[0]) this.live.tap(12)
+    this.sounds = sounds
+    this.demo = null
+    this.solo = false
+    this.gain = 1
+    this.sample = 256
+    this.frames = 0
+    this.transition = null
+    this.replyCount = this.lastReply = this.reply = 0
+    this.take = null
+  }
+
+  get current() { return this.demo?.ins || this.live }
+
+  message([kind,id,value]) {
+    // Only the attic asks for this. Stereo and lights use the same sample clock.
+    // The buffers are allocated off the audio thread and transferred back once.
+    if (kind === 'listen') {
+      this.take = id
+    } else if (kind === 'remember') {
+      const m=this.take
+      if (m) {
+        this.take=null
+        this.send({take:m},[m.left.buffer,m.right.buffer,m.keys.buffer,m.answers.buffer])
+      }
+    } else if (kind === 'internal') {
+      // An explicit request from GLO. Recheck the page on the audio
+      // thread so a fast press of HOME cannot move two unrelated knobs.
+      const s=this.live.state()
+      if (!this.demo && s[3]===3) {
+        if (s[18]===0) this.live.input('turn',4,1)
+        if (s[19]===0) this.live.input('turn',5,1)
+      }
+    } else if (kind === 'solo') {
+      this.solo = !!id
+      if (this.demo) this.demo.solo = this.solo
+    } else if (kind === 'train') {
+      // In the attic this is an invitation to listen while stopped. A
+      // fresh press wins if the picture was a block behind the music.
+      const live=this.live, s=live.state()
+      if (!this.demo && !this.transition && !live.external && !live.keys && !live.buttons &&
+          !live.edges.length && !s[0] && !s[10] && !s[3] && !s[24] && !s[46])
+        this.transition={name:'train', previous:false, fromRoom:true}
+    } else if (kind === 'example') {
+      this.transition = {name:id, previous:!!value}
+    } else if (kind === 'back') {
+      this.transition = {name:null}
+    } else if (kind === 'release') {
+      this.live.release()
+      if (this.demo?.manual) this.demo.ins.release()
+    } else if (kind === 'stop') {
+      this.transition = {name:null}
+      this.live.release()
+      const s = this.live.state()
+      if (s[0]) this.live.tap(12)
+      else if (s[10]===2) this.live.tap(13) // Cancel the cue. PLAY would start the band.
+    } else if (['turn','key','button','filter','tone','shape','level','part','place'].includes(kind)) {
+      if (this.transition?.fromRoom) this.transition=null
+      if (this.demo && kind === 'button' && id === 12) {
+        if (value) this.transition = {name:null}
+        return
+      }
+      if (this.demo && !this.demo.manual) {
+        if (!value && (kind==='button' || kind==='key' || kind==='turn')) return
+        this.demo.takeOver()
+      }
+      if (this.take && kind==='key' && value && WHITE.includes(id) && this.current.state()[0])
+        this.take.first ??= this.take.length
+      this.current.input(kind,id,value)
+    }
+  }
+
+  change() {
+    const {name,previous} = this.transition
+    this.transition = null
+    const place = this.current.state()[1]
+    this.live.release()
+    if (this.live.state()[0]) this.live.tap(12)
+    this.demo = name ? new Example(this.modules[+previous],name,place,this.solo,previous,this.sounds) : null
+    this.frames = 0
+  }
+
+  notify() {
+    const ins = this.current
+    const msg = ins.picture()
+    msg.demo = this.demo?.status()
+    msg.replyCount = this.replyCount
+    msg.lastReply = this.lastReply
+    const transfers = [msg.screen.buffer,msg.state.buffer]
+    if (!this.demo && ins.e.serial() !== ins.serial) {
+      ins.serial = ins.e.serial()
+      msg.journal = ins.journal.slice()
+      transfers.push(msg.journal.buffer)
+    }
+    this.send(msg,transfers)
+  }
+
+  process(left,right) {
+    for (let i = 0; i < left.length; ++i) {
+      if (this.sample === 256) {
+        if (!this.gain && this.transition) this.change()
+        if (this.demo) {
+          this.demo.advance()
+          if (this.demo.finished) this.transition = {name:null}
+        }
+        this.samples = this.current.render()
+        this.sample = 0
+        // A short reply can fall wholly between two screen updates.
+        if (this.track) {
+          const reply=this.current.state()[33]
+          if (reply && reply!==this.reply) { this.lastReply=reply; ++this.replyCount }
+          this.reply=reply
+          const m=this.take
+          if (m) {
+            const j=(m.length+i) % m.left.length >> 8
+            m.keys[j]=this.current.keys
+            m.answers[j]=reply
+          }
+        }
+        if (this.frames++ % 7 === 0) this.notify()
+      }
+      if (this.transition) this.gain = Math.max(0,this.gain-1/256)
+      else if (this.gain < 1) this.gain += 1/256
+      const gain = this.gain/32768
+      left[i] = this.samples[2*this.sample]*gain
+      right[i] = this.samples[2*this.sample+1]*gain
+      ++this.sample
+    }
+    const m=this.take
+    if (m) {
+      // Ring length is a multiple of a worklet quantum and the legacy callback.
+      const start=m.length % m.left.length
+      if (start+left.length <= m.left.length) {
+        m.left.set(left,start)
+        m.right.set(right,start)
+      } else {
+        for (let i=0;i<left.length;i++) {
+          const j=(start+i)%m.left.length
+          m.left[j]=left[i]; m.right[j]=right[i]
+        }
+      }
+      m.length+=left.length
+    }
+  }
+}
+
+if (typeof AudioWorkletProcessor !== 'undefined') {
+  class LocalWorklet extends AudioWorkletProcessor {
+    constructor({processorOptions:{modules,saved,sounds,embed}}) {
+      super()
+      this.player = new Player(modules,saved,(data,buffers)=>this.port.postMessage(data,buffers),sounds)
+      this.player.track=embed
+      this.port.onmessage = ({data}) => this.player.message(data)
+    }
+    process(_, outputs) {
+      this.player.process(outputs[0][0],outputs[0][1])
+      return true
+    }
+  }
+  registerProcessor('local-fm1',LocalWorklet)
+}
+
+if (typeof module !== 'undefined') module.exports = {Instrument,Example,Player,WHITE,BLACK,EXAMPLES}
+</script>
+<script>// SPDX-License-Identifier: GPL-3.0-only
+'use strict'
+
+const $ = id => document.getElementById(id)
+const find = query => [...document.querySelectorAll(query)]
+const clamp = (n,a,b) => Math.max(a,Math.min(b,n))
+const pressed = (el,value) => {
+  const state = String(!!value)
+  if (el.getAttribute('aria-pressed') !== state) el.setAttribute('aria-pressed',state)
+}
+const label = (el,text) => { if (el.textContent !== text) el.textContent = text }
+const canvas = $('scene'), ctx = canvas.getContext('2d',{alpha:false})
+const image = ctx.createImageData(240,240), pixels = new Uint32Array(image.data.buffer)
+const rgb = new Uint32Array(65536)
+for (let i=0; i<65536; i++) {
+  const r=i>>11, g=(i>>5)&63, b=i&31
+  rgb[i]=0xff000000 | (r<<3) | (r>>2) | ((g<<2 | g>>4)<<8) | ((b<<3 | b>>2)<<16)
+}
+
+const names = [['Tempo','Rhythm','Drift','Feeling'],['Bass','Keys','Lead','Kit'],['Echo','Reverb','Drive','Ambiance'],['Notes','Kit','Clock','Transport'],['Rate','Depth','Edge','Shift'],['Key','Scale']]
+const pitchNames = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
+const modes = ['Major','Lydian','Mixolydian','Dorian','Minor','Harm minor','Phrygian']
+const midi = [['OFF','KEYS','BAND','ALL'],['OFF','OUT'],['IN','OFF','OUT'],['IN','OFF','OUT']]
+let external = false
+const waiting = s=>s[3]===3 && (!s[18] || !s[19])
+let lastTuning = ''
+const rates = ['1/1','1/2','1/4','1/4 T','1/8','1/8 T','1/16']
+const shortcuts = 'zxcvbnmasdfghjkl'
+const blackNames = ['Bass','Keys','Lead','Kit','Solo','Echo','Long','Shade','Sun','Flick','Chop']
+const blackShortcuts = '1234567890-'
+const keys = [], knobs = [], tones = [], instruments = []
+const places = find('[data-place]'), lanes = find('[data-lane]'), buttons = find('[data-button]')
+const views = find('#views button'), beats = find('#beats i'), players = find('#band i'), demos = find('[data-demo]')
+// Retain existing browser journals across the name change.
+const memoryKey = 'signe.upstairs.journal.v1'
+// With ?embed=1 the page has no surround. The attic plays the same
+// instrument on its own FM-1 through window.LocalEmbed (see the end).
+const embed = new URLSearchParams(location.search).has('embed')
+let pictures=0, level=1, parked=false, cabinet, take=null, visit=0
+let modules, saved, sounds, state, example, booting, context, output, port, loadError
+let quiet=false, previous=false, solo=false, errorText='', frame, scheduled=false
+const held = new Map()
+const keyIds = new Map()
+const controls = {Space:12, KeyQ:3, KeyW:4, KeyE:6, KeyO:7, KeyU:10, KeyR:13, BracketLeft:0, BracketRight:1, Backspace:8}
+
+function localRead() {
+  try {
+    const base64 = localStorage.getItem(memoryKey)
+    if (base64) return Uint8Array.from(atob(base64),c=>c.charCodeAt(0))
+  } catch { errorText='Browser storage unavailable. This session stays in memory.' }
+  return null
+}
+
+function onFrame(result) {
+  if (result.take) {
+    if (result.take.visit===visit) take=result.take
+    return
+  }
+  if (result.journal) {
+    try { localStorage.setItem(memoryKey,btoa(String.fromCharCode(...result.journal))) }
+    catch { errorText='Browser storage unavailable. This session stays in memory.' }
+  }
+  if (!result.demo) {
+    const s=result.state
+    if (s[3]===3) external=waiting(s)
+    else if (s[0]) external=false
+    else if (result.external!==undefined) external=result.external
+    result.external=external
+  }
+  frame=result
+  if (embed) { ++pictures; return }
+  if (!scheduled) {
+    scheduled=true
+    requestAnimationFrame(()=>{scheduled=false; paint(frame)})
+  }
+}
+
+function fail(e) {
+  console.error(e)
+  loadError = e
+  label($('cue'),'Couldn’t start Local. Reload in Chrome to try again.')
+}
+
+async function prepare() {
+  const binaries = [$('newModule').textContent,$('oldModule').textContent].filter(Boolean)
+  $('editions').hidden = binaries.length === 1
+  $('night').hidden = binaries.length !== 1
+  // A plain loop: a mapped copy of a megabyte holds the page up.
+  const bytes = b=>{
+    const text=atob(b), out=new Uint8Array(text.length)
+    for (let i=0;i<text.length;++i) out[i]=text.charCodeAt(i)
+    return out
+  }
+  modules = await Promise.all(binaries.map(b=>WebAssembly.compile(bytes(b))))
+  saved = localRead()
+  const places = $('sounds').textContent
+  if (places) sounds = bytes(places)
+  const still = new Instrument(modules[0], saved, sounds)
+  const text = new TextDecoder()
+  for (let p=0;p<4;++p) for (let i=0;i<3;++i) for (let k=0;k<3;++k) {
+    const chars = new Uint8Array(still.e.memory.buffer,still.e.tone(p,i,k),24)
+    tones.push(text.decode(chars.subarray(0,chars.indexOf(0))))
+  }
+  // Read a saved clock route on the disposable preview after copying its
+  // first picture. The live instrument and the journal are left alone.
+  const rolling=still.state()[0]
+  if (rolling) still.tap(12)
+  for (let k=0;k<48;++k) still.render()
+  const initial=still.picture()
+  if (saved && !rolling) {
+    still.tap(7)
+    external=waiting(still.state())
+  }
+  initial.external=external
+  if (embed) { frame=initial; ++pictures }
+  else paint(initial)
+}
+
+async function startAudio() {
+  // Begin inside the user gesture. Browsers can resample the destination,
+  // but the instrument and its scanner must always run at the FM-1 rate.
+  context = new AudioContext({sampleRate:44100,latencyHint:'interactive'})
+  const resume = context.resume()
+  await ready
+  if (loadError) return
+  output = context.createGain()
+  output.gain.value = quiet ? 0 : 1
+  if (embed) {
+    cabinet=context.createBiquadFilter()
+    cabinet.type='lowpass'
+    cabinet.Q.value=-3
+    cabinet.frequency.value=context.sampleRate/2
+    output.connect(cabinet).connect(context.destination)
+  } else output.connect(context.destination)
+  if (context.audioWorklet) {
+    const url=URL.createObjectURL(new Blob([$('engine').textContent], {type:'text/javascript'}))
+    try {
+      await context.audioWorklet.addModule(url)
+      const node = new AudioWorkletNode(context,'local-fm1',{
+        numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{modules,saved,sounds,embed}
+      })
+      node.onprocessorerror=()=>fail(Error('Local audio processor stopped'))
+      port=node.port
+      port.onmessage=({data})=>onFrame(data)
+      node.connect(output)
+    } catch (e) { console.warn('Using the local audio callback',e) }
+    finally { URL.revokeObjectURL(url) }
+  }
+  if (!port) {
+    const player = new Player(modules,saved,onFrame,sounds)
+    player.track=embed
+    const node=context.createScriptProcessor(1024,0,2)
+    node.onaudioprocess=({outputBuffer:b})=>player.process(b.getChannelData(0),b.getChannelData(1))
+    node.connect(output)
+    port={postMessage:data=>player.message(data)}
+  }
+  port.postMessage(['solo',solo])
+  await resume
+}
+
+function send(...command) {
+  if (loadError) return
+  // The attic owns its clock. A release on blur must never wake a paused
+  // transport. Its pointer and keyboard gestures already call start().
+  if (!embed && context && context.state !== 'running') context.resume().catch(fail)
+  if (port) port.postMessage(command)
+  else {
+    if (!booting) booting=startAudio()
+    booting.then(()=>port?.postMessage(command)).catch(fail)
+  }
+}
+
+function sectionHint(s) {
+  const section = s[34] >> 2
+  if (section===1) return s[34]<6 ? 'Half time. The melody keeps its pace.' : 'Listen for the bass moving again.'
+  if (section===2) return 'The kit falls away. Listen to the held notes.'
+  if (section===3) return 'The rhythm builds back up, one part at a time.'
+  if (s[37]>>2 && !(s[36]>>2)) return 'One more bar after this before the band changes.'
+  return 'Full band. Play any white key to take over.'
+}
+
+function hint(s,d) {
+  if (!d && external) return s[3]===3
+    ? 'Waiting for MIDI. Set each IN to OFF, or press Enter to do it here.'
+    : 'Waiting for MIDI. Open GLO with O to use Local’s clock.'
+  if (s[3]===3) return 'Local is using its own clock. Press HOME to return to the music.'
+  if (!d && s[45]===2) return 'Memory unavailable. Changes last until you close this page.'
+  if (s[3]===5) return 'Hold Z, C and B. Switch between major and minor. The mint arrow marks the root.'
+  if (!d && !s[0] && s[45]) return 'Keeping your changes. Let the sound fade before closing.'
+  if (s[3]===4) return 'Tremolo follows the selected instrument. Turn Shift halfway for the offbeat. Home releases it.'
+  if (d) {
+    const title = d.previous ? '3902 · ' : ''
+    if (d.manual) return title+'You’re playing the example. Stop to return to your settings.'
+    if (d.name==='train') {
+      if (d.step<16) return 'Four beats. Watch the two piano chords.'
+      if (d.step<32) return 'Z, C, B together. One beat later, C, B, M.'
+      if (d.step<96) return 'Hands off. Listen for the break to pick up.'
+      if (d.step<128) return 'Follow the three falling notes over the snare.'
+      if (d.step<160) return 'Same three notes. This time the ending jumps up.'
+      if (d.step<192) return 'Half time. The snare lands on beat three.'
+      if (d.step<224) return 'The hook takes two bars. Listen for the high note.'
+      if (d.step<256) return 'The break is back. Play a white key to take over.'
+      if (d.step<288) return 'Listen for a high answer coming down in four steps.'
+      return 'Let the last chord ring.'
+    }
+    if (d.name==='upstairs') {
+      const t = d.step + (d.previous ? 0 : 16)
+      if (t<32) return title+(d.previous?'Upstairs · Play any white key to take over.':'Four taps on the hat. Play any white key to take over.')
+      if (t<57) return title+(d.previous?'Eight notes on Wire.':'The left window follows the guitar.')
+      if (t<105) return title+(d.previous?'A piano answer.':'Listen for the piano in the right window.')
+      if (t<126) return title+'The filter closes and opens again.'
+      if (t<191) return title+'Now the piano leads and the guitar answers.'
+      if (t<245) return title+'Three notes on Wire. The piano takes the rest.'
+      return title+'One last D with the band.'
+    }
+    if (d.previous && d.step < 16) return title+'Play a white key to take over.'
+    if (d.name==='reprise') {
+      if (d.previous) return title+'The three bass figures on the earlier instrument.'
+      if (d.step<16) return 'Six notes on Bass. Listen for the first three on Lead.'
+      if (d.step>=96 && d.step<112) return 'A second bass figure climbs. Watch the next mark fill.'
+      if (d.step>=160 && d.step<176) return 'A third bass figure falls. Hands off from here.'
+      if (s[39]) return (d.isolated ? 'Solo lead' : 'Lead')+' · '+['','First','Second','Third','Fourth'][s[39]]+' shape. Watch the lit mark between the bars.'
+      if (d.isolated) return 'Solo lead. Listen for space between phrases.'
+      return sectionHint(s)
+    }
+    if (d.name==='across') {
+      if (d.previous) return title+'The same two bars on the earlier instrument.'
+      if (d.step<12) return 'Follow the amber notes. The player gets two bars.'
+      if (d.step<20) return 'Hold G across the first beat. Watch the amber line.'
+      if (d.step<32) return 'Four more notes. Then hands off.'
+      if (d.step<64) return 'First repeat. Listen for the same timing and long G.'
+      if (d.step<96) return 'Second repeat. The timing starts to settle.'
+      if (d.step<128) return 'Listen for the band filling the gaps.'
+      return sectionHint(s)
+    }
+    if (d.name==='twice') {
+      if (d.previous) return title+'The same three keys, played twice.'
+      if (d.step<5) return 'Watch the three amber notes rise and fall.'
+      if (d.step<16) return 'Play those three again on the next bar.'
+      if (d.step<21) return 'Same notes, same rhythm. B, A, N.'
+      if (d.step<32) return 'Listen for the turquoise answer in the gap.'
+      return 'Try B, A, N twice to teach this place a new line.'
+    }
+    if (d.step < d.answer-16) {
+      if (d.step>=(d.previous?32:16)) return title+'The last three notes stay the same.'
+      if (d.name==='short') return title+'Three short notes. Listen for the rest.'
+      if (d.name==='held') return title+'Same notes. Let the last one ring.'
+      return title+(d.name==='up'?'The first line climbs.':'The first line falls.')
+    }
+    if (!d.previous && d.step < 32) return title+'Leave the second bar open for the band.'
+    if (d.step < d.answer) return title+'Local plays your line back with the band.'
+    if (d.isolated) return title+'Just the answer on Keys.'
+    return title+(s[1]?'Listen for Keys in the gaps.':'Listen for the piano in the right window.')
+  }
+  if (s[10]===1) return 'Loop captured. Press Stop to finish.'
+  if (s[25]) return 'Release Home to go back.'
+  if (s[10]===2 && !s[0]) return 'Loop cued. Press Space for the count, then play a lead-in.'
+  if (s[10]===2) return (s[44]??s[6]) ? 'Solo over the loop. Rec releases it on the next bar.' : 'Play a lead-in. Your loop joins on the next downbeat.'
+  if (s[24]) return 'Choose a sound or use ↑ ↓. Switch parts with ← →.'
+  if (s[41]) return 'This part is locked. Solo over it or press Lock to change it.'
+  if (s[0] && s[6]) {
+    if (!s[23]) return 'Turn Drift up to let the band improvise.'
+    if (s[39]) return (s[22]&16?'Keys':'Lead')+' is playing shape '+s[39]+'. Watch the lit mark between the bars.'
+    if (s[32]===4) return 'The turquoise notes answer you on '+(s[20]===2?'Keys.':'Lead.')
+    if (s[32]===3) return 'The joined diamonds on the right are coming next.'
+    if (!s[5] && s[21] && s[21]<=s[26]) return 'First repeat. Your notes keep the timing you played.'
+    if (!s[5] && s[35] && (s[34]>>2)) return sectionHint(s)
+    if (s[32]===1) return 'Play those three notes again in the same rhythm.'
+    if (s[32]===2) return 'This place remembers your line. Play another one twice to change it.'
+    if (s[5]) return 'Leave a gap. Listen for '+(s[20]===2?'Keys.':'Lead.')
+    return s[43] ? 'Play in a gap, or tap a note to change it. U undoes your last play.' : 'Play over the answer. Press Space to stop.'
+  }
+  if (s[3]===1) return 'Bass, Keys, Lead, Kit. Hold 1–4 to mute in that order.'
+  if (s[3]===2) return 'Drag a knob up or down. Home takes you back outside.'
+  if (!booting || !s[0]) return errorText || (previous?'Choose a phrase below to hear it on 3902.':booting?'Play the keys freely. Space starts the band.':'Press Space for the count. Play A, D, G, then leave a gap.')
+  return 'Try B, A, N twice, then leave a gap. Follow the lit keys.'
+}
+
+function paint({state:s,screen,buttons:down,demo}) {
+  if (loadError) return
+  state=s
+  example=demo
+  for (let i=0;i<screen.length;i++) pixels[i]=rgb[screen[i]]
+  ctx.putImageData(image,0,0)
+  const running = !!booting && (!!s[0] || !!demo)
+  $('desk').dataset.place=s[1]
+  $('stop').classList.toggle('running',running)
+  label($('stop').lastElementChild,running?'Stop':'Play')
+  $('stop').title=running?'Stop · Space':'Start the count · Space'
+  players.forEach((meter,k)=>{
+    const bars=booting?(s[7]>>(4*k))&15:0
+    meter.style.setProperty('--level',100-(bars*100/6)+'%')
+  })
+  places.forEach((el,k)=>pressed(el,s[1]===k))
+  lanes.forEach((el,k)=>pressed(el,s[2]===k))
+  views.forEach((el,k)=>pressed(el,s[3]===[0,1,2,4,3][k]))
+  beats.forEach((el,k)=>el.classList.toggle('on',running && !!s[0] && k===((s[4]>>2)&3)))
+  buttons.forEach(el=>{
+    const id=+el.dataset.button
+    el.classList.toggle('down',!!(down & 1<<id))
+    if (id===0 || id===1) pressed(el,s[13]===2*id)
+    if (id===6) pressed(el,s[3]===5)
+    if (id===9) pressed(el,!!s[41])
+    if (id===10) el.classList.toggle('ready',!!s[43])
+    if (id===11 || id===13) pressed(el,id===11?s[9]:s[10])
+  })
+  for (let k=0;k<27;k++) keys[k].classList.toggle('on',!!(s[15] & 1<<k))
+  WHITE.forEach((k,i)=>keys[k].classList.toggle('reply',s[33]===i+1))
+  label($('tone'),tones[s[1]*9+s[2]*3+s[14]])
+  $('cabinet').hidden=!s[24] || s[48]<80 || !!demo?.previous
+  pressed($('soundsForPart'),s[24])
+  updateTuning(s)
+  if (!$('cabinet').hidden) instruments.forEach((button,i)=>{
+    const description=names[1][s[2]]+' · '+tones[9*s[1]+s[2]*3+i]
+    pressed(button,s[14]===i)
+    if (button.title!==description) {
+      button.title=description
+      button.setAttribute('aria-label',description)
+    }
+  })
+  if (!sweeping) $('sweep').value=s[11]
+  $('shape').disabled=s.length<43 || !!s[25] || s[10]===1
+  const mix=s[3]===1 && s.length>=52
+  $('characterLabel').textContent=mix?'Level':'Character'
+  $('shape').min=mix?0:-32
+  $('shape').max=mix?127:32
+  $('shape').setAttribute('aria-label',mix?'Instrument level':names[1][s[2]]+' character')
+  $('shape').title=mix?'Double click for full instrument level.':'Double click for the original sound.'
+  if (!shaping) $('shape').value=mix?s[51]:(s[42]??32)-32
+  $('shape').setAttribute('aria-valuetext',mix?String(s[51]):s.length<43?'Unavailable':s[42]===32?'Original sound':String(s[42]-32))
+  $('sweep').setAttribute('aria-valuetext',s[11]===64?'Open':s[11]<64?'Low pass '+s[11]:'High pass '+s[11])
+  for (const [k,dial] of knobs.entries()) {
+    const edit=s[3]===5
+    dial.hidden=edit && k>1
+    if (dial.hidden) continue
+    const name=names[s[3]][k]
+    const rate=s[3]===4 && k===0
+    const v=s[16+k], tempo=!s[3] && k===0, min=tempo?60:0, max=edit?(k?6:11):s[3]===3?midi[k].length-1:tempo?220:rate?6:127
+    dial.style.setProperty('--angle', (v-min)*280/(max-min)+'deg')
+    label(dial.lastElementChild,tempo?v+' BPM':rate?rates[v]:name)
+    const text=edit?(k?modes[v]:pitchNames[s[47]]):s[3]===3?midi[k][v]:rate?rates[v]:String(v)
+    dial.setAttribute('aria-valuetext',text)
+    dial.setAttribute('aria-label',name)
+    dial.setAttribute('aria-valuemin',min)
+    dial.setAttribute('aria-valuemax',max)
+    dial.setAttribute('aria-valuenow',v)
+    dial.title=name+' · '+text+' · Drag vertically'
+  }
+  label($('cue'),hint(s,demo))
+  demos.forEach(el=>pressed(el,demo?.name===el.dataset.demo))
+  $('solo').disabled=demo?.name==='train' || demo?.name==='upstairs' || demo?.name==='across' || !!demo?.manual
+  $('elapsed').style.width = (demo&&!demo.manual?clamp(demo.step/demo.stop*100,0,100):0)+'%'
+}
+
+function hold(source,kind,k) {
+  const tag=kind+'-'+k
+  if (held.get(source)===tag) return
+  release(source)
+  if (![...held.values()].includes(tag)) send(kind,k,1)
+  held.set(source,tag)
+}
+
+function release(source) {
+  const tag=held.get(source)
+  if (!tag) return
+  held.delete(source)
+  if ([...held.values()].includes(tag)) return
+  const [kind,k]=tag.split('-')
+  send(kind,+k,0)
+}
+
+function allUp() {
+  held.clear()
+  if (booting) send('release')
+}
+
+function pressable(el,kind,k) {
+  el.addEventListener('pointerdown',e=>{
+    if (e.button!==0) return
+    e.preventDefault()
+    el.setPointerCapture(e.pointerId)
+    hold(e.pointerId,kind,k)
+  })
+  for (const end of ['pointerup','pointercancel','lostpointercapture'])
+    el.addEventListener(end,e=>release(e.pointerId))
+  el.addEventListener('click',e=>{
+    if (!e.detail && e.pointerType!=='touch') {
+      send(kind,k,1)
+      send(kind,k,0)
+    }
+  })
+}
+
+for (const k of [...WHITE,...BLACK]) {
+  const el=document.createElement('button')
+  const i=WHITE.indexOf(k), bi=BLACK.indexOf(k)
+  const shortcut=i>=0?shortcuts[i]:blackShortcuts[bi]
+  el.textContent=i>=0?shortcut:blackNames[bi]
+  el.dataset.key=k
+  el.tabIndex=-1
+  if (bi>=0) {
+    el.className='dark'
+    const x=WHITE.filter(note=>note<k).length/16
+    el.style.left='calc('+x*100+'% + '+(3-6*x)+'px)'
+  }
+  const action=i>=0?'White key '+(i+1):(bi<4?'Mute ':'')+blackNames[bi]
+  el.title=action+' · '+shortcut.toUpperCase()
+  el.setAttribute('aria-label',el.title)
+  keyIds.set(shortcut,k)
+  keys[k]=el
+  pressable(el,'key',k)
+  el.addEventListener('pointermove',e=>{
+    if (!el.hasPointerCapture(e.pointerId)) return
+    const hit = document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-key]')
+    if (hit) hold(e.pointerId,'key',+hit.dataset.key)
+    else release(e.pointerId)
+  })
+  $('piano').appendChild(el)
+}
+for (let i=0;i<3;++i) {
+  const el=document.createElement('button')
+  el.onclick=()=>send('tone',state[2],i)
+  instruments.push(el)
+  $('cabinet').appendChild(el)
+}
+buttons.forEach(el=>pressable(el,'button',+el.dataset.button))
+places.forEach((el,k)=>el.onclick=()=>{if (state && state[1]!==k) send('place',0,k)})
+lanes.forEach((el,k)=>el.onclick=()=>send('part',0,k))
+$('soundsForPart').onclick=()=>{if (state) send('part',0,state[2])}
+demos.forEach(el=>el.onclick=()=>{
+  allUp()
+  if (example?.name===el.dataset.demo) send('back')
+  else send('example',el.dataset.demo,previous)
+})
+function selectVersion(old) {
+  if (old===previous) return
+  previous=old
+  pressed($('then'),previous)
+  pressed($('now'),!previous)
+  if (example) send('example',example.name,previous)
+  else if (state) label($('cue'),old?'Choose a phrase below to hear it on 3902.':hint(state))
+}
+$('then').onclick=()=>selectVersion(true)
+$('now').onclick=()=>selectVersion(false)
+$('solo').onclick=()=>{
+  solo=!solo
+  pressed($('solo'),solo)
+  if (booting) send('solo',solo)
+}
+$('mute').onclick=()=>{
+  quiet=!quiet
+  pressed($('mute'),quiet)
+  $('mute').title=quiet?'Unmute speakers':'Mute speakers'
+  if (output) output.gain.setTargetAtTime(quiet?0:1,context.currentTime,.008)
+}
+$('guide').onclick=()=>{allUp();$('notes').showModal()}
+$('close').onclick=()=>$('notes').close()
+$('notes').onclick=e=>{
+  const box=$('notes').getBoundingClientRect()
+  if (e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom)
+    $('notes').close()
+}
+let sweeping=false,shaping=false
+$('shape').onpointerdown=()=>{shaping=true}
+$('shape').oninput=e=>send(e.target.max==='127'?'level':'shape',0,+e.target.value)
+$('shape').ondblclick=()=>$('shape').max==='127'?send('level',0,127):send('shape',0,0)
+$('sweep').onpointerdown=()=>{sweeping=true}
+$('sweep').oninput=e=>send('filter',0,+e.target.value)
+$('sweep').ondblclick=()=>send('filter',0,64)
+for (const end of ['pointerup','pointercancel']) window.addEventListener(end,()=>{sweeping=shaping=false})
+for (let k=0;k<4;k++) {
+  const dial=document.createElement('div')
+  dial.setAttribute('role','slider')
+  dial.setAttribute('aria-orientation','vertical')
+  dial.className='dial'
+  dial.tabIndex=0
+  dial.innerHTML='<span class="cap"><b></b></span><label></label>'
+  let start=0
+  const turn=d=>send('turn',k+2,d)
+  dial.onpointerdown=e=>{
+    if(e.button!==0)return
+    e.preventDefault()
+    dial.setPointerCapture(e.pointerId)
+    start=e.clientY-e.clientX*.35
+  }
+  dial.onpointermove=e=>{
+    if(!dial.hasPointerCapture(e.pointerId))return
+    const y=e.clientY-e.clientX*.35
+    const unit=state && (state[3]===3 || state[3]===5 || state[3]===4 && k===0)?16:e.shiftKey?9:state && !state[3] && k===0?2:3
+    const delta=Math.trunc((start-y)/unit)
+    if (delta) { turn(delta);start-=delta*unit }
+  }
+  dial.addEventListener('wheel',e=>{
+    if(e.ctrlKey || e.metaKey) return
+    e.preventDefault()
+    turn(-Math.sign(e.deltaY)*(state?.[3]!==3 && state?.[3]!==5 && Math.abs(e.deltaY)>50?3:1))
+  },{passive:false})
+  dial.onkeydown=e=>{
+    const d={ArrowUp:1,ArrowRight:1,ArrowLeft:-1,ArrowDown:-1,PageUp:5,PageDown:-5}[e.code]
+    if (d) { e.preventDefault();turn(d) }
+  }
+  knobs.push(dial)
+  $('knobs').appendChild(dial)
+}
+
+const tunePickers = [0,1].map(k=>{
+  const el=document.createElement('select')
+  el.setAttribute('aria-label',k?'Scale name':'Root note')
+  el.hidden=true
+  if (k) modes.forEach((name,i)=>el.add(new Option(name,i)))
+  el.onchange=()=>{if (state?.[3]===5) send('turn',k+2,Number(el.value)-state[16+k])}
+  $('knobs').append(el)
+  return el
+})
+function updateTuning(s) {
+  const edit=s[3]===5
+  const signature=edit?[s[16],s[17],s[47]].join('/'):''
+  if (lastTuning===signature) return
+  lastTuning=signature
+  $('knobs').classList.toggle('tuning',edit)
+  tunePickers.forEach(el=>el.hidden=!edit)
+  const pitches=[]
+  if (edit) {
+    const first=(s[47]+12-s[16])%12
+    const select=tunePickers[0]
+    if (select.dataset.first!==String(first)) {
+      select.dataset.first=first
+      select.replaceChildren(...pitchNames.map((_,i)=>new Option(pitchNames[(first+i)%12],i)))
+    }
+    tunePickers.forEach((el,k)=>el.value=s[16+k])
+    for (let i=0;i<12;i++) {
+      const n=(s[47]+i)%12
+      if (s[50] & 1<<n) pitches.push(pitchNames[n])
+    }
+  }
+  WHITE.forEach((k,i)=>{
+    if (edit) keys[k].dataset.pitch=pitches[i%7]
+    else delete keys[k].dataset.pitch
+    keys[k].classList.toggle('tonic',edit && i%7===0)
+    keys[k].setAttribute('aria-label',keys[k].title+(edit?' · '+pitches[i%7]:''))
+  })
+}
+
+function keyDown(e) {
+  if ($('notes').open || e.metaKey || e.ctrlKey || e.altKey) return
+  if (e.code==='Escape') {
+    allUp()
+    if (booting) send('stop')
+    return
+  }
+  if (e.target.matches('select')) return
+  const s=embed?frame?.state:state
+  if (s && !example?.previous) {
+    if (e.code==='Enter' && !example && waiting(s) && (embed || !e.target.matches('button'))) {
+      e.preventDefault()
+      if (!e.repeat) send('internal')
+      return
+    }
+    if (e.code==='KeyT') {
+      e.preventDefault()
+      if (!e.repeat) send('part',0,s[2])
+      return
+    }
+    if (!e.target.matches('input,select,[role=slider]') && e.code.startsWith('Arrow')) {
+      e.preventDefault()
+      if (e.repeat) return
+      if (e.code==='ArrowUp' || e.code==='ArrowDown') send('turn',1,e.code==='ArrowUp'?1:-1)
+      else {
+        const d=e.code==='ArrowLeft'?-1:1
+        send('turn',s[46] || s[3]===2?0:6,d)
+      }
+      return
+    }
+  }
+  const key=keyIds.get(e.key.toLowerCase())
+  const id=controls[e.code]
+  if (key===undefined && id===undefined) return
+  e.preventDefault()
+  if (e.target.matches('button')) e.target.blur()
+  if (!e.repeat) hold(e.code,key===undefined?'button':'key',key===undefined?id:key)
+}
+window.addEventListener('keydown',keyDown)
+window.addEventListener('keyup',e=>release(e.code))
+window.addEventListener('blur',()=>{sweeping=shaping=false;allUp()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden) allUp()})
+const ready=prepare().catch(fail)
+
+// The attic's FM-1. Keys, buttons and knobs arrive through hold, release
+// and send, exactly as they do from this page. start() opens the speakers
+// and belongs inside a click or a key press.
+if (embed) {
+  let meter=null, sleeping=false
+  function sleep() {
+    sleeping=true
+    if (!context || context.state==='closed') return
+    if (parked) {
+      const t=context.currentTime
+      output.gain.cancelScheduledValues(t)
+      output.gain.setValueAtTime(0,t)
+    }
+    // Order this after any pending resume, even if state still says suspended.
+    return context.suspend().catch(()=>{})
+  }
+  document.documentElement.classList.add('embed')
+  window.LocalEmbed = {
+    ready,
+    get error() { return loadError || null },
+    get pictures() { return pictures },
+    get audio() { return context ? context.state : 'closed' },
+    picture: ()=>frame,
+    keys: keyIds, buttons: controls, white: WHITE, black: BLACK,
+    start() {
+      if (loadError) return false
+      const wake=sleeping
+      sleeping=false
+      if (!booting) {
+        quiet=true
+        booting=startAudio()
+        context?.addEventListener('statechange',()=>{
+          if (sleeping && context.state==='running') sleep()
+        })
+        // Open at rest. PLAY brings in the count. The keys can sound on their own.
+        booting.then(()=>{
+          if (!port) return
+          parked=true
+          if (!sleeping) output.gain.setTargetAtTime(level,context.currentTime+.1,.015)
+        }).catch(fail)
+      } else if (context && (wake || context.state!=='running')) {
+        if (wake && parked) output.gain.setTargetAtTime(level,context.currentTime,.015)
+        context.resume().catch(()=>{})
+      }
+      return true
+    },
+    rest() { allUp(); if (booting) send('stop') },
+    sleep,
+    volume(v,seconds=.05) {
+      level=v
+      if (parked && !sleeping) output.gain.setTargetAtTime(v,context.currentTime,seconds/3)
+    },
+    boxed(down) {
+      if (cabinet) cabinet.frequency.setTargetAtTime(down?6400:context.sampleRate/2,context.currentTime,.1)
+    },
+    listen(on) {
+      take=null
+      ++visit
+      if (!port) return false
+      if (!on) { port.postMessage(['listen',null]); return true }
+      const n=1536*256, left=new Float32Array(n), right=new Float32Array(n)
+      const keys=new Uint32Array(n/256), answers=new Uint8Array(n/256)
+      port.postMessage(['listen',{left,right,keys,answers,length:0,visit,rate:context.sampleRate}],
+        [left.buffer,right.buffer,keys.buffer,answers.buffer])
+      return true
+    },
+    remember() { port?.postMessage(['remember']) },
+    take() { const m=take; take=null; return m },
+    // what is sounding now, for the oscilloscope: fills samples, returns the rate
+    scope(samples) {
+      if (!context || !output || context.state!=='running') return 0
+      if (!meter) { meter=context.createAnalyser(); meter.fftSize=2048; output.connect(meter) }
+      meter.getFloatTimeDomainData(samples)
+      return context.sampleRate
+    },
+    hold, release, allUp, send,
+    keydown: keyDown, keyup: e=>release(e.code)
+  }
+}
+</script>
+</body>
+</html>
